@@ -50,6 +50,20 @@ jobs:
             exit 1
           fi
 
+  bare-metal:
+    # The host always has `std`, so the builds above would not notice a
+    # dependency or feature that pulls it in. These targets have no `std`.
+    name: Allocation-free build on bare-metal targets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf, riscv32imafc-unknown-none-elf
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p ocpp-types --no-default-features --features serde,validate --target thumbv7em-none-eabihf
+      - run: cargo build -p ocpp-types --no-default-features --features serde,validate --target riscv32imafc-unknown-none-elf
+
   msrv:
     # The manifest's `rust-version` is a promise to consumers; without a build
     # at that version it is only a comment. `ocpp-codegen` needs 1.88, so this
