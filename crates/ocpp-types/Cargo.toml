@@ -19,15 +19,12 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
-# Pinned to 0.8 on purpose: serde-json-core 0.6 (the latest) still depends on
-# heapless 0.8, so moving to 0.9 would link *two* copies of heapless into any
-# downstream binary using the `serde` feature -- a real size cost for a crate
-# whose point is embedded/no-alloc. Bump this once serde-json-core follows;
-# the wrapper types' `TryFrom` impls already handle 0.9's `CapacityError`, so
-# it should be a one-line change.
+# Must be the heapless that serde-json-core uses, or any downstream binary
+# using the `serde` feature links *two* copies of heapless -- a real size cost
+# for a crate whose point is embedded/no-alloc. Move both together.
 heapless = "0.9"
 serde = { version = "1", default-features = false, features = ["derive"], optional = true }
-serde-json-core = { version = "0.6", optional = true }
+serde-json-core = { version = "0.7", optional = true }
 # Interop only, never the representation: `OcppTimestamp` stays the crate's
 # own 16-byte type, and this adds conversions for callers already using
 # chrono. `default-features = false` keeps it off the `std` path.
