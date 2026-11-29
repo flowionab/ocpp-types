@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - serde-json-core 0.6 → 0.7, which depends on heapless 0.9 like the message types, so a build
   with the `serde` feature links one copy of heapless instead of two.
+- MSRV 1.87 → 1.88: heapless 0.9.4, which `heapless = "0.9"` resolves to, needs 1.88, so 1.87
+  no longer builds.
 
 ## [0.3.0] - 2026-08-08
 

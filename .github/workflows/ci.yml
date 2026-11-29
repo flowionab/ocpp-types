@@ -52,13 +52,13 @@ jobs:
 
   msrv:
     # The manifest's `rust-version` is a promise to consumers; without a build
-    # at that version it is only a comment. `ocpp-codegen` needs 1.88, so this
-    # checks the published crate alone.
+    # at that version it is only a comment. Only the published crate is
+    # checked.
     name: Minimum supported Rust version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.87
+      - uses: dtolnay/rust-toolchain@1.88
       - uses: Swatinem/rust-cache@v2
       - run: cargo build -p ocpp-types --all-features
       - run: cargo build -p ocpp-types --no-default-features
