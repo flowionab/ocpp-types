@@ -6,7 +6,7 @@
     "properties": {
         "type": {
             "type": "string",
-            "maxLength": 255
+            "maxLength": 50
         },
         "timestamp": {
             "type": "string",

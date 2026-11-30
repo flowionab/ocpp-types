@@ -8,7 +8,7 @@ pub struct SecurityEventNotificationRequest {
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
     pub tech_info: Option<heapless::String<255usize>>,
     pub timestamp: crate::OcppTimestamp,
-    pub r#type: heapless::String<255usize>,
+    pub r#type: heapless::String<50usize>,
 }
 impl crate::Action for SecurityEventNotificationRequest {
     const ACTION: &'static str = "SecurityEventNotification";

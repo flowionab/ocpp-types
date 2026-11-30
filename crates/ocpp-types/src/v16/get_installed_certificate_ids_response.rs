@@ -19,6 +19,8 @@ impl crate::Action for GetInstalledCertificateIdsResponse {
 impl crate::validate::Validate for GetInstalledCertificateIdsResponse {
     fn validate(&self) -> Result<(), crate::validate::ValidationError> {
         if let Some(value) = &self.certificate_hash_data {
+            crate::validate::check_min_items(value.len(), 1usize)
+                .map_err(|error| error.in_field("certificateHashData"))?;
             for (index, item) in value.iter().enumerate() {
                 crate::validate::Validate::validate(item)
                     .map_err(|error| {
@@ -65,6 +67,8 @@ for GetInstalledCertificateIdsResponse<
 > {
     fn validate(&self) -> Result<(), crate::validate::ValidationError> {
         if let Some(value) = &self.certificate_hash_data {
+            crate::validate::check_min_items(value.len(), 1usize)
+                .map_err(|error| error.in_field("certificateHashData"))?;
             for (index, item) in value.iter().enumerate() {
                 crate::validate::Validate::validate(item)
                     .map_err(|error| {
