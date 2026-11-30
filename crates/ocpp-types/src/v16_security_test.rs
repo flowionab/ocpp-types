@@ -1,9 +1,8 @@
 //! Tests for the 1.6J Security Whitepaper messages.
 //!
-//! These schemas are authored rather than vendored (the OCA publishes no
-//! JSON schemas for the whitepaper messages -- see
-//! `schemas/ocpp1.6j/README.md`), so these tests pin the shapes that
-//! authoring decided: which fields are required, which are optional, and
+//! These schemas were authored here and then checked against the OCA's own
+//! (Security Whitepaper Ed. 4; see `schemas/ocpp1.6j/README.md`), so these
+//! tests pin the shapes that authoring decided: which fields are required, which are optional, and
 //! that each message reports the right OCPP action.
 
 use crate::Action;
@@ -226,6 +225,42 @@ fn security_event_notification_type_field_is_a_raw_identifier() {
 
     assert_eq!(action_of(&request), "SecurityEventNotification");
     assert_eq!(request.r#type.as_str(), "FirmwareUpdated");
+}
+
+/// The OCA's own schema bounds `type` at 50 characters (Security Whitepaper
+/// Ed. 4, `SecurityEventNotification.json`). This crate once used 255 on a
+/// recollection; the field's type is the bound, so a wrong number is a wrong
+/// type, and this test names the right one.
+#[test]
+fn security_event_notification_type_is_bounded_at_the_oca_fifty() {
+    let event: heapless::String<50> = heapless::String::try_from("FirmwareUpdated").unwrap();
+    let request = SecurityEventNotificationRequest {
+        r#type: event,
+        timestamp: crate::OcppTimestamp::parse_rfc3339("2026-01-01T00:00:00Z").unwrap(),
+        tech_info: None,
+    };
+
+    assert_eq!(request.r#type.as_str(), "FirmwareUpdated");
+    // 51 characters do not fit.
+    assert!(heapless::String::<50>::try_from(&"x".repeat(51)[..]).is_err());
+}
+
+/// The OCA's schema gives `certificateHashData` `minItems: 1`; an empty list
+/// compiles and serializes, so only `validate` can reject it.
+#[cfg(all(feature = "validate", feature = "alloc"))]
+#[test]
+fn an_empty_certificate_hash_list_is_rejected_as_the_oca_schema_requires() {
+    use crate::validate::{Validate, ValidationErrorKind};
+
+    let response = GetInstalledCertificateIdsResponse {
+        status: GetInstalledCertificateIdsResponseStatus::Accepted,
+        certificate_hash_data: Some(alloc::vec::Vec::new()),
+    };
+
+    assert_eq!(
+        response.validate().unwrap_err().kind(),
+        ValidationErrorKind::TooFewItems { len: 0, min: 1 }
+    );
 }
 
 #[cfg(feature = "serde")]

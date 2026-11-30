@@ -50,6 +50,8 @@
         },
         "certificateHashData": {
             "type": "array",
+            "additionalItems": false,
+            "minItems": 1,
             "items": {
                 "$ref": "#/definitions/CertificateHashDataType"
             }

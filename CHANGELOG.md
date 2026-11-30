@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- 1.6J Security Whitepaper schemas checked against the OCA's published originals (Edition 4); three
+  constraints were wrong and are corrected:
+  - `SecurityEventNotificationRequest::type` is `heapless::String<50>` (was `<255>`), the OCA's
+    `maxLength: 50`. This changes the field's type in the allocation-free build, so it is a
+    breaking change for code that names `String<255>` there.
+  - `GetInstalledCertificateIdsResponse::certificate_hash_data` now rejects an empty list under the
+    `validate` feature (`minItems: 1`), and the schema carries `additionalItems: false`.
+
 ## [0.3.0] - 2026-08-08
 
 ### Added

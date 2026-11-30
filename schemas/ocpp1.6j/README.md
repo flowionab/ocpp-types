@@ -10,13 +10,17 @@ the OCA's official release, kept alongside as
 `OCPP-1.6-JSON-Schemas.zip`. Those are authoritative; if one disagrees with
 the zip, the zip wins.
 
-## Authored (Security Whitepaper)
+## Authored, then checked against the OCA's own (Security Whitepaper)
 
-The 22 files for the 11 Security Whitepaper message pairs are **not
-vendored** — the OCA never published JSON schemas for the whitepaper
-messages, which exist only as prose and tables in the OCPP 1.6 Security
-Whitepaper (Ed. 2/3). They were authored here so the generator has a single
-source of truth to work from.
+The 22 files for the 11 Security Whitepaper message pairs were **authored
+here** when this crate was written, on the belief that the OCA publishes no JSON
+schemas for the whitepaper. It does: the "OCPP 1.6 Security Whitepaper Edition
+4" download (2026-02-05) ships `JSON_schemas.zip` with one file per message. The
+shapes below were compared with those originals field by field, `$ref`s
+resolved, and agree except for the three corrections listed at the end of this
+section. The files keep their authored layout (one shared `CertificateHashData`
+definition, 1.6 house style) so the generated type names do not change; where
+they and the OCA's disagree on a constraint, the OCA's wins.
 
 | Message pair | Basis |
 | --- | --- |
@@ -37,38 +41,17 @@ taken from the 2.0.1 schema and then converted to 1.6 conventions: draft-04,
 `id: urn:OCPP:1.6:2019:12:<Title>Request`, no `customData`, and 1.6's own
 field names.
 
-### Field bounds to verify
+### Corrections made when checked against the OCA's schemas
 
-Message shapes and enum members are the parts most likely to be right; the
-`maxLength` bounds are the parts most likely to be wrong, because the
-whitepaper states them in a table that had to be transcribed. Every value in
-`csv/ocpp1.6j/security_events.csv` fits its field comfortably, so a wrong
-bound here will not show up as a test failure — it shows up as a
-`heapless::String<N>` that is the wrong size for real traffic.
+* `SecurityEventNotification.type`: `maxLength` **50**, was 255 (the earlier
+  note guessed "1.6 was more generous"; it was not). `heapless::String<50>`.
+* `GetInstalledCertificateIdsResponse.certificateHashData`: `minItems: 1` and
+  `additionalItems: false`, both absent before. `minItems` is checked by the
+  `validate` feature.
 
-| Field | Bound used |
-| --- | --- |
-| `CertificateSigned.certificateChain` | 10000 |
-| `InstallCertificate.certificate` | 5500 |
-| `SignCertificate.csr` | 5500 |
-| `SignedUpdateFirmware.firmware.signingCertificate` | 5500 |
-| `SignedUpdateFirmware.firmware.signature` | 800 |
-| `SignedUpdateFirmware.firmware.location` | 512 |
-| `GetLog.log.remoteLocation` | 512 |
-| `GetLogResponse.filename` | 255 |
-| `SecurityEventNotification.type` | 255 |
-| `SecurityEventNotification.techInfo` | 255 |
-| `CertificateHashData.issuerNameHash` / `.issuerKeyHash` | 128 |
-| `CertificateHashData.serialNumber` | 40 |
-
-`SecurityEventNotification.type` is the one worth checking first: 2.0.1 bounds
-the equivalent field at 50, and 255 is used here on the recollection that 1.6
-was more generous. Erring high was deliberate — too small a bound rejects
-conformant vendor-specific event names, which is the worse failure.
-
-`GetInstalledCertificateIdsResponse.certificateHashData` is left with no
-`maxItems`, matching the whitepaper, so it generates as a const-generic
-capacity like every other unbounded field in the crate.
+Every other bound in the table below matches the OCA's, which is also why
+`GetInstalledCertificateIdsResponse.certificateHashData` still has no
+`maxItems` (neither does the whitepaper).
 
 ### Deviations from 1.6 house style
 
